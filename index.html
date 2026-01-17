@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Youssef Hussein Advanced System 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --primary: #1e40af;
+            --accent: #fb923c;
+            --success: #059669;
+            --bg-light: #f1f5f9;
+            --warning: #f59e0b;
+            --excel-green: #1d6f42;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-light);
+            margin: 0; padding: 20px; color: #1e293b;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        /* Login Interface */
+        #login-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+            display: flex; justify-content: center; align-items: center; z-index: 1000;
+        }
+
+        .login-card {
+            background: white; padding: 40px; border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2); width: 90%; max-width: 400px; text-align: center;
+        }
+
+        #main-content { display: none; width: 100%; max-width: 1300px; }
+
+        header {
+            background: linear-gradient(225deg, #1e3a8a 0%, #1e40af 100%);
+            color: white; padding: 30px; border-radius: 20px; text-align: center; margin-bottom: 20px;
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex; gap: 10px; margin-bottom: 20px; width: 100%;
+        }
+        .tab-btn {
+            flex: 1; padding: 15px; border: none; border-radius: 10px; cursor: pointer;
+            font-weight: 600; background: #e2e8f0; transition: 0.3s;
+        }
+        .tab-btn.active { background: var(--primary); color: white; }
+        .tab-btn.excel-btn { background: var(--excel-green); color: white; opacity: 0.8; }
+        .tab-btn.excel-btn.active { opacity: 1; box-shadow: 0 4px 15px rgba(29, 111, 66, 0.3); }
+
+        .stats-bar { display: flex; gap: 20px; margin-bottom: 20px; width: 100%; }
+        .stat-card {
+            flex: 1; background: white; padding: 15px; border-radius: 15px;
+            text-align: center; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            border-bottom: 4px solid var(--primary);
+        }
+
+        .main-form {
+            background: white; padding: 30px; border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05); margin-bottom: 30px;
+        }
+
+        .input-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px; margin-bottom: 20px;
+        }
+
+        input, select {
+            padding: 12px; border: 2px solid #e2e8f0; border-radius: 10px; font-family: 'Poppins';
+        }
+
+        .btn-add {
+            width: 100%; background: var(--primary); color: white;
+            border: none; padding: 15px; border-radius: 10px; font-weight: 800; cursor: pointer; transition: 0.3s;
+        }
+
+        .btn-update { background: var(--success) !important; }
+
+        /* Excel View Styles */
+        .excel-view {
+            display: none; background: white; border-radius: 10px; overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1); border: 2px solid var(--excel-green);
+        }
+        .excel-header {
+            background: var(--excel-green); color: white; padding: 15px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .excel-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        .excel-table th { background: #f1f5f9; border: 1px solid #cbd5e1; color: #475569; }
+        .excel-table td { border: 1px solid #cbd5e1; padding: 8px; text-align: center; }
+
+        .search-box {
+            width: 100%; padding: 15px; margin-bottom: 20px; box-sizing: border-box;
+            border-radius: 12px; border: 2px solid var(--primary); font-family: 'Poppins';
+        }
+
+        .table-container { background: white; border-radius: 20px; overflow-x: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+        table { width: 100%; border-collapse: collapse; min-width: 1200px; }
+        th { background: #f8fafc; padding: 15px; color: var(--primary); border-bottom: 2px solid #e2e8f0; text-align: center;}
+        td { padding: 15px; text-align: center; border-bottom: 1px solid #f1f5f9; }
+
+        .btn-edit { background: #fef3c7; color: #b45309; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+        .btn-del { background: #fee2e2; color: #dc2626; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div id="login-overlay">
+        <div class="login-card">
+            <h2>🔒 Secure Login</h2>
+            <input type="email" id="loginEmail" placeholder="Email Address" style="width:100%">
+            <input type="password" id="loginPass" placeholder="Password" style="width:100%; margin-top:10px">
+            <button class="btn-add" style="margin-top:20px" onclick="validateLogin()">Login</button>
+            <p id="errorMsg" style="color: red; display: none; margin-top: 10px;">Invalid Credentials!</p>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <header>
+            <h1>🎓 Youssef A. Al-Hussein System</h1>
+            <p>Smart College Management - Global Edition 2026</p>
+        </header>
+
+        <div class="nav-tabs">
+            <button id="tab-system" class="tab-btn active" onclick="switchTab('system')">🏠 Main System</button>
+            <button id="tab-excel" class="tab-btn excel-btn" onclick="switchTab('excel')">📊 Excel Sheet View</button>
+        </div>
+
+        <div id="system-view">
+            <div class="stats-bar">
+                <div class="stat-card"><h3>Total Students</h3><span id="totalStudents" style="font-size:1.5rem; font-weight:800">0</span></div>
+                <div class="stat-card" style="border-bottom-color: var(--success);"><h3>Pass Rate</h3><span id="passRate" style="font-size:1.5rem; font-weight:800; color:var(--success)">0%</span></div>
+            </div>
+
+            <div class="main-form">
+                <h3 id="formTitle" style="color: var(--primary);">📝 Register New Student</h3>
+                <div class="input-grid">
+                    <input type="text" id="fn" placeholder="First Name">
+                    <input type="text" id="pn" placeholder="Father's Name">
+                    <input type="text" id="gn" placeholder="Grandfather's Name">
+                    <select id="gender"><option value="Male">Male</option><option value="Female">Female</option></select>
+                    <input type="text" id="nat" placeholder="Nationality">
+                    <input type="datetime-local" id="time">
+                    <input type="tel" id="p1" placeholder="Student Phone">
+                    <input type="tel" id="p2" placeholder="Emergency Phone">
+                </div>
+                <h3 style="color: var(--accent);">📊 Exam Scores</h3>
+                <div class="input-grid">
+                    <input type="number" id="w1" placeholder="Word Theory">
+                    <input type="number" id="w2" placeholder="Word Protocol">
+                    <input type="number" id="e1" placeholder="Excel Theory">
+                    <input type="number" id="e2" placeholder="Excel Protocol">
+                    <input type="number" id="int" placeholder="Internet Score">
+                </div>
+                <button id="mainBtn" class="btn-add" onclick="addEntry()">Save Student Data</button>
+            </div>
+
+            <input type="text" id="search" class="search-box" placeholder="🔍 Search by name or phone..." onkeyup="searchStudent()">
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Full Name</th>
+                            <th>Gender</th>
+                            <th>Date & Time</th>
+                            <th>Nationality</th>
+                            <th>Phones</th>
+                            <th>Word (T/P)</th>
+                            <th>Excel (T/P)</th>
+                            <th>Internet</th>
+                            <th>Average</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="excel-view" class="excel-view">
+            <div class="excel-header">
+                <span>📁 Excel Spreadsheet Interface - (Auto-Synced)</span>
+                <button onclick="exportToExcel()" style="background: white; color: var(--excel-green); border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-weight: bold;">
+                    📥 Download Excel File (.xlsx)
+                </button>
+            </div>
+            <div style="overflow: auto; max-height: 600px;">
+                <table class="excel-table">
+                    <thead id="excelHead"></thead>
+                    <tbody id="excelBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+<script>
+    const validEmail = "amiirkaxafada99@gmail.com";
+    const validPass = "yuusuf1100";
+    let editIndex = -1;
+    let db = JSON.parse(localStorage.getItem('youssef_college_en_v3')) || [];
+
+    function validateLogin() {
+        const e = document.getElementById('loginEmail').value;
+        const p = document.getElementById('loginPass').value;
+        if (e === validEmail && p === validPass) {
+            document.getElementById('login-overlay').style.display = 'none';
+            document.getElementById('main-content').style.display = 'block';
+            render();
+        } else { document.getElementById('errorMsg').style.display = 'block'; }
+    }
+
+    function switchTab(tab) {
+        if(tab === 'system') {
+            document.getElementById('system-view').style.display = 'block';
+            document.getElementById('excel-view').style.display = 'none';
+            document.getElementById('tab-system').classList.add('active');
+            document.getElementById('tab-excel').classList.remove('active');
+        } else {
+            document.getElementById('system-view').style.display = 'none';
+            document.getElementById('excel-view').style.display = 'block';
+            document.getElementById('tab-system').classList.remove('active');
+            document.getElementById('tab-excel').classList.add('active');
+            renderExcel();
+        }
+    }
+
+    function render(data = db) {
+        const body = document.getElementById('tableBody');
+        body.innerHTML = '';
+        data.forEach((s, i) => {
+            let avg = ((Number(s.w1)+Number(s.w2)+Number(s.e1)+Number(s.e2)+Number(s.int))/5).toFixed(1);
+            let displayTime = s.time ? s.time.replace('T', ' ') : 'Not Set';
+            
+            body.innerHTML += `
+                <tr>
+                    <td><b>${s.fn} ${s.pn} ${s.gn}</b></td>
+                    <td>${s.gender}</td>
+                    <td style="font-size:0.8rem; color:var(--primary)">${displayTime}</td>
+                    <td>${s.nat}</td>
+                    <td style="font-size:0.8rem">${s.p1}<br>${s.p2}</td>
+                    <td>${s.w1} | <span style="color:orange">${s.w2}</span></td>
+                    <td>${s.e1} | <span style="color:orange">${s.e2}</span></td>
+                    <td>${s.int}</td>
+                    <td style="font-weight:800">${avg}%</td>
+                    <td>
+                        <button class="btn-edit" onclick="editEntry(${i})">Edit</button>
+                        <button class="btn-del" onclick="deleteEntry(${i})">Del</button>
+                    </td>
+                </tr>`;
+        });
+        localStorage.setItem('youssef_college_en_v3', JSON.stringify(db));
+        updateStats();
+        renderExcel();
+    }
+
+    function renderExcel() {
+        const head = document.getElementById('excelHead');
+        const body = document.getElementById('excelBody');
+        
+        head.innerHTML = `<tr>
+            <th>Row</th><th>Full Name</th><th>Gender</th><th>Nationality</th>
+            <th>Phone 1</th><th>Phone 2</th><th>Word T</th><th>Word P</th>
+            <th>Excel T</th><th>Excel P</th><th>Internet</th><th>AVG</th>
+        </tr>`;
+
+        body.innerHTML = '';
+        db.forEach((s, i) => {
+            let avg = ((Number(s.w1)+Number(s.w2)+Number(s.e1)+Number(s.e2)+Number(s.int))/5).toFixed(1);
+            body.innerHTML += `
+                <tr>
+                    <td style="background:#f8fafc">${i + 1}</td>
+                    <td>${s.fn} ${s.pn} ${s.gn}</td>
+                    <td>${s.gender}</td>
+                    <td>${s.nat}</td>
+                    <td>${s.p1}</td>
+                    <td>${s.p2}</td>
+                    <td>${s.w1}</td>
+                    <td>${s.w2}</td>
+                    <td>${s.e1}</td>
+                    <td>${s.e2}</td>
+                    <td>${s.int}</td>
+                    <td style="font-weight:bold; color:var(--success)">${avg}%</td>
+                </tr>`;
+        });
+    }
+
+    function exportToExcel() {
+        const ws = XLSX.utils.json_to_sheet(db);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Students");
+        XLSX.writeFile(wb, "Youssef_System_Students_2026.xlsx");
+    }
+
+    function addEntry() {
+        let timeVal = document.getElementById('time').value;
+        if (!timeVal) {
+            let now = new Date();
+            timeVal = now.toISOString().slice(0, 16);
+        }
+
+        const student = {
+            fn: document.getElementById('fn').value.trim(), 
+            pn: document.getElementById('pn').value.trim(),
+            gn: document.getElementById('gn').value.trim(), 
+            gender: document.getElementById('gender').value,
+            nat: document.getElementById('nat').value, 
+            time: timeVal,
+            p1: document.getElementById('p1').value.trim(), 
+            p2: document.getElementById('p2').value.trim(),
+            w1: document.getElementById('w1').value, 
+            w2: document.getElementById('w2').value,
+            e1: document.getElementById('e1').value, 
+            e2: document.getElementById('e2').value,
+            int: document.getElementById('int').value
+        };
+
+        if(!student.fn || !student.p1) return alert("Please enter Name and Phone!");
+
+        // --- Hubinta haddii ardaygu hore u jiray (Check for Duplicates) ---
+        if(editIndex === -1) { 
+            const isDuplicate = db.some(s => 
+                (s.fn.toLowerCase() === student.fn.toLowerCase() && 
+                 s.pn.toLowerCase() === student.pn.toLowerCase() && 
+                 s.gn.toLowerCase() === student.gn.toLowerCase()) || 
+                (s.p1 === student.p1)
+            );
+
+            if(isDuplicate) {
+                alert("Youssef, Digniin: Ardaygan horay ayaa loo kaydiyay! (Magaca ama Telefoonka ayaa ku jira nidaamka).");
+                return; 
+            }
+            db.push(student); 
+        } 
+        else { 
+            db[editIndex] = student; 
+            editIndex = -1; 
+            resetForm(); 
+        }
+        
+        render();
+        clearInputs();
+    }
+
+    function editEntry(i) {
+        editIndex = i;
+        const s = db[i];
+        document.getElementById('fn').value = s.fn;
+        document.getElementById('pn').value = s.pn;
+        document.getElementById('gn').value = s.gn;
+        document.getElementById('gender').value = s.gender;
+        document.getElementById('nat').value = s.nat;
+        document.getElementById('time').value = s.time;
+        document.getElementById('p1').value = s.p1;
+        document.getElementById('p2').value = s.p2;
+        document.getElementById('w1').value = s.w1;
+        document.getElementById('w2').value = s.w2;
+        document.getElementById('e1').value = s.e1;
+        document.getElementById('e2').value = s.e2;
+        document.getElementById('int').value = s.int;
+        
+        document.getElementById('mainBtn').innerText = "Update Student Data";
+        document.getElementById('mainBtn').classList.add('btn-update');
+        switchTab('system');
+        window.scrollTo(0,0);
+    }
+
+    function searchStudent() {
+        let val = document.getElementById('search').value.toLowerCase();
+        let filtered = db.filter(s => 
+            (s.fn + s.pn + s.gn).toLowerCase().includes(val) || s.p1.includes(val)
+        );
+        render(filtered);
+    }
+
+    function deleteEntry(i) { if(confirm("Are you sure?")) { db.splice(i, 1); render(); } }
+    
+    function clearInputs() { 
+        document.querySelectorAll('.main-form input').forEach(inp => inp.value = ''); 
+        document.getElementById('gender').selectedIndex = 0;
+    }
+
+    function resetForm() {
+        document.getElementById('mainBtn').innerText = "Save Student Data";
+        document.getElementById('mainBtn').classList.remove('btn-update');
+    }
+
+    function updateStats() {
+        document.getElementById('totalStudents').innerText = db.length;
+        if(db.length > 0) {
+            let pass = db.filter(s => ((Number(s.w1)+Number(s.w2)+Number(s.e1)+Number(s.e2)+Number(s.int))/5) >= 50).length;
+            document.getElementById('passRate').innerText = Math.round((pass/db.length)*100) + "%";
+        }
+    }
+</script>
+</body>
+</html>
